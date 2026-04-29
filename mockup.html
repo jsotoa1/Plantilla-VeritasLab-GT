@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VeritasLab GT — Bureau Veritas Guatemala</title>
+<style>
+  :root{
+    --bv-red:#E2231A;
+    --bv-red-dark:#B81C14;
+    --bv-red-soft:#FEE2E1;
+    --bv-ink:#0F172A;
+    --bv-ink-2:#1E293B;
+    --bv-gray:#5B6770;
+    --bg:#F1F5F9;
+    --bg-2:#F8FAFC;
+    --card:#ffffff;
+    --line:#E2E8F0;
+    --muted:#64748B;
+    --ok:#16A34A; --ok-soft:#DCFCE7;
+    --warn:#F59E0B; --warn-soft:#FEF3C7;
+    --danger:#DC2626; --danger-soft:#FEE2E2;
+    --info:#0EA5E9; --info-soft:#E0F2FE;
+    --shadow:0 1px 3px rgba(15,23,42,.06), 0 1px 2px rgba(15,23,42,.04);
+    --shadow-lg:0 10px 25px -5px rgba(15,23,42,.08), 0 8px 10px -6px rgba(15,23,42,.06);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;}
+  body{background:var(--bg);color:var(--bv-ink);min-height:100vh;display:flex;font-size:14px;line-height:1.5;}
+
+  /* SIDEBAR */
+  aside{width:248px;background:linear-gradient(180deg,#0F172A 0%,#1E293B 100%);color:#CBD5E1;min-height:100vh;flex-shrink:0;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;}
+  .brand{padding:18px 20px;border-bottom:1px solid rgba(255,255,255,.06);display:flex;align-items:center;gap:12px;}
+  .brand .logo{width:42px;height:50px;background:#fff;border-radius:6px;padding:3px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .brand .logo img{width:100%;height:100%;object-fit:contain;}
+  .brand .txt h1{font-size:15px;color:#fff;font-weight:700;letter-spacing:.3px;line-height:1.1;}
+  .brand .txt small{color:#94A3B8;font-size:10px;text-transform:uppercase;letter-spacing:1.5px;}
+  nav{flex:1;overflow-y:auto;padding:12px 0;}
+  nav a{display:flex;align-items:center;gap:11px;padding:10px 20px;color:#CBD5E1;text-decoration:none;font-size:13.5px;border-left:3px solid transparent;cursor:pointer;transition:all .15s;}
+  nav a:hover{background:rgba(255,255,255,.04);color:#fff;}
+  nav a.active{background:linear-gradient(90deg,rgba(226,35,26,.12) 0%,transparent 100%);color:#fff;border-left-color:var(--bv-red);}
+  nav a.active .ico{color:var(--bv-red);}
+  nav .ico{width:18px;text-align:center;font-size:14px;color:#64748B;}
+  nav .group{font-size:10px;color:#475569;padding:14px 20px 6px;text-transform:uppercase;letter-spacing:1.5px;font-weight:600;}
+  .sidebar-footer{padding:14px 20px;border-top:1px solid rgba(255,255,255,.06);font-size:11px;color:#64748B;}
+
+  /* MAIN */
+  main{flex:1;display:flex;flex-direction:column;min-width:0;}
+  header.topbar{background:#fff;border-bottom:1px solid var(--line);padding:14px 28px;display:flex;align-items:center;gap:18px;position:sticky;top:0;z-index:20;}
+  header.topbar h2{font-size:18px;font-weight:700;flex:1;color:var(--bv-ink);}
+  .breadcrumb{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-weight:600;margin-bottom:2px;}
+  .search{flex:0 0 320px;position:relative;}
+  .search input{width:100%;padding:9px 12px 9px 34px;border:1px solid var(--line);border-radius:10px;font-size:13px;background:var(--bg-2);transition:all .15s;}
+  .search input:focus{outline:none;border-color:var(--bv-red);background:#fff;box-shadow:0 0 0 3px rgba(226,35,26,.08);}
+  .search::before{content:"🔍";position:absolute;left:11px;top:9px;font-size:13px;opacity:.5;}
+  .iconbtn{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;position:relative;transition:all .15s;}
+  .iconbtn:hover{background:var(--bg-2);}
+  .iconbtn .dot{position:absolute;top:6px;right:6px;background:var(--bv-red);color:#fff;font-size:9px;border-radius:10px;padding:1px 5px;font-weight:700;min-width:16px;text-align:center;}
+  .user{display:flex;align-items:center;gap:10px;font-size:13px;cursor:pointer;}
+  .user .name{font-weight:600;line-height:1.1;}
+  .user .role{font-size:11px;color:var(--muted);}
+  .avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--bv-red),var(--bv-red-dark));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;}
+
+  .content{padding:24px 28px;overflow-y:auto;flex:1;}
+  .section{display:none;animation:fadeIn .25s ease;}
+  .section.active{display:block;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+
+  /* KPIs */
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:22px;}
+  .kpi{background:var(--card);border-radius:14px;padding:18px 20px;border:1px solid var(--line);box-shadow:var(--shadow);position:relative;overflow:hidden;}
+  .kpi::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:var(--accent,var(--bv-red));}
+  .kpi.ok{--accent:var(--ok);} .kpi.warn{--accent:var(--warn);} .kpi.danger{--accent:var(--danger);} .kpi.info{--accent:var(--info);}
+  .kpi .lbl{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:1px;font-weight:600;display:flex;align-items:center;gap:6px;}
+  .kpi .lbl .e{font-size:14px;}
+  .kpi .val{font-size:30px;font-weight:800;margin:6px 0 4px;color:var(--bv-ink);letter-spacing:-.5px;}
+  .kpi.ok .val{color:var(--ok);}
+  .kpi.warn .val{color:var(--warn);}
+  .kpi.danger .val{color:var(--danger);}
+  .kpi.info .val{color:var(--info);}
+  .kpi .delta{font-size:11px;color:var(--muted);}
+
+  /* Cards */
+  .card{background:var(--card);border-radius:14px;border:1px solid var(--line);margin-bottom:20px;box-shadow:var(--shadow);overflow:hidden;}
+  .card-h{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;background:linear-gradient(180deg,#fff,#FAFBFC);}
+  .card-h h3{font-size:15px;font-weight:700;flex:1;color:var(--bv-ink);}
+  .card-h .sub{font-size:12px;color:var(--muted);font-weight:400;}
+  .card-b{padding:18px 20px;}
+  .card-b.tight{padding:0;}
+
+  /* Table */
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  thead{background:var(--bg-2);}
+  th,td{padding:12px 16px;text-align:left;border-bottom:1px solid var(--line);}
+  th{font-weight:600;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;}
+  tbody tr{transition:background .12s;}
+  tbody tr:hover{background:var(--bg-2);cursor:pointer;}
+  td .id{font-family:'SF Mono',Menlo,monospace;font-size:12px;color:var(--bv-red);font-weight:600;}
+
+  /* Badges */
+  .badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600;}
+  .b-ok{background:var(--ok-soft);color:#166534;}
+  .b-warn{background:var(--warn-soft);color:#92400E;}
+  .b-danger{background:var(--danger-soft);color:#991B1B;}
+  .b-info{background:var(--info-soft);color:#075985;}
+  .b-bv{background:var(--bv-red-soft);color:var(--bv-red-dark);}
+  .b-muted{background:#F1F5F9;color:#475569;}
+
+  /* Buttons */
+  .btn{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:13px;font-weight:600;cursor:pointer;text-decoration:none;color:var(--bv-ink);transition:all .15s;}
+  .btn:hover{background:var(--bg-2);transform:translateY(-1px);}
+  .btn-primary{background:linear-gradient(180deg,var(--bv-red),var(--bv-red-dark));color:#fff;border-color:var(--bv-red-dark);box-shadow:0 1px 2px rgba(226,35,26,.3);}
+  .btn-primary:hover{background:var(--bv-red-dark);box-shadow:0 4px 12px rgba(226,35,26,.35);}
+  .btn-ghost{background:transparent;border-color:transparent;}
+  .btn-sm{padding:6px 11px;font-size:12px;border-radius:8px;}
+  .btn-icon{padding:7px 9px;}
+
+  /* Filters */
+  .filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;align-items:center;}
+  .filters select,.filters input{padding:8px 11px;border:1px solid var(--line);border-radius:10px;font-size:13px;background:#fff;color:var(--bv-ink);}
+  .filters select:focus,.filters input:focus{outline:none;border-color:var(--bv-red);}
+
+  .two{display:grid;grid-template-columns:2fr 1fr;gap:20px;}
+  .two-eq{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+
+  /* Calendar */
+  .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;}
+  .cal .day,.cal .head{background:#fff;padding:10px;min-height:96px;font-size:12px;}
+  .cal .head{background:var(--bg-2);text-align:center;font-weight:700;min-height:auto;color:var(--muted);text-transform:uppercase;font-size:10px;letter-spacing:1px;}
+  .cal .day{transition:background .12s;cursor:pointer;}
+  .cal .day:hover{background:var(--bg-2);}
+  .cal .day .num{font-weight:600;color:var(--muted);font-size:12px;}
+  .cal .day.today .num{background:var(--bv-red);color:#fff;border-radius:50%;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;}
+  .cal .ev{display:block;font-size:10px;padding:3px 6px;border-radius:5px;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;}
+  .cal .ev.ok{background:var(--ok-soft);color:#166534;}
+  .cal .ev.warn{background:var(--warn-soft);color:#92400E;}
+  .cal .ev.danger{background:var(--danger-soft);color:#991B1B;}
+
+  .detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 24px;}
+  .field label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-weight:600;display:block;margin-bottom:4px;}
+  .field .v{font-size:14px;font-weight:500;color:var(--bv-ink);}
+
+  .tl{position:relative;padding-left:24px;}
+  .tl::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:var(--line);}
+  .tl-item{position:relative;padding-bottom:18px;}
+  .tl-item::before{content:"";position:absolute;left:-20px;top:6px;width:11px;height:11px;border-radius:50%;background:var(--bv-red);border:2px solid #fff;box-shadow:0 0 0 2px var(--bv-red);}
+  .tl-item .when{font-size:11px;color:var(--muted);font-weight:600;}
+  .tl-item .what{font-size:13px;font-weight:600;margin-top:2px;}
+  .tl-item .who{font-size:12px;color:var(--muted);}
+
+  .dropzone{border:2px dashed var(--line);border-radius:14px;padding:36px;text-align:center;background:var(--bg-2);cursor:pointer;transition:all .15s;}
+  .dropzone:hover{border-color:var(--bv-red);background:var(--bv-red-soft);}
+  .dropzone .ico{font-size:34px;margin-bottom:8px;}
+  .files{margin-top:14px;}
+  .file{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:#fff;transition:all .12s;}
+  .file:hover{border-color:var(--bv-red);box-shadow:var(--shadow);}
+  .file .ico{font-size:24px;}
+  .file .meta{flex:1;}
+  .file .name{font-size:13px;font-weight:600;}
+  .file .sub{font-size:11px;color:var(--muted);}
+
+  .notif{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);align-items:flex-start;}
+  .notif:last-child{border:none;}
+  .notif .ico{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:16px;}
+  .notif.danger .ico{background:var(--danger-soft);color:var(--danger);}
+  .notif.warn .ico{background:var(--warn-soft);color:var(--warn);}
+  .notif.ok .ico{background:var(--ok-soft);color:var(--ok);}
+  .notif.info .ico{background:var(--info-soft);color:var(--info);}
+  .notif .txt{flex:1;}
+  .notif .txt b{font-size:13px;}
+  .notif .txt p{font-size:12px;color:var(--muted);margin-top:2px;}
+  .notif .when{font-size:11px;color:var(--muted);white-space:nowrap;}
+  .notif .actions{display:flex;gap:6px;margin-top:6px;}
+  .notif.read{opacity:.55;}
+
+  .mailpv{max-width:580px;margin:0 auto;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;box-shadow:var(--shadow-lg);}
+  .mailpv .mh{background:var(--bg-2);padding:14px 18px;font-size:12px;color:var(--muted);}
+  .mailpv .mh b{color:var(--bv-ink);}
+  .mailpv .mb{padding:24px;}
+  .mailpv .mhead{background:linear-gradient(135deg,var(--bv-red) 0%,var(--bv-red-dark) 100%);color:#fff;padding:20px;margin:-24px -24px 18px;text-align:center;}
+  .mailpv .mhead h2{font-size:18px;}
+  .mailpv .alert{background:var(--danger-soft);border-left:4px solid var(--danger);padding:12px 14px;border-radius:6px;margin:12px 0;font-size:13px;}
+  .mailpv table.eq{width:100%;font-size:12px;margin:12px 0;border-collapse:collapse;}
+  .mailpv table.eq th,.mailpv table.eq td{padding:9px;border:1px solid var(--line);}
+  .mailpv .footer{font-size:11px;color:var(--muted);text-align:center;margin-top:18px;border-top:1px solid var(--line);padding-top:12px;}
+
+  form .row{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px;margin-bottom:14px;}
+  form .row.three{grid-template-columns:1fr 1fr 1fr;}
+  form label{font-size:11px;color:var(--muted);display:block;margin-bottom:5px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;}
+  form input,form select,form textarea{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:10px;font-size:13px;background:#fff;transition:all .15s;}
+  form input:focus,form select:focus,form textarea:focus{outline:none;border-color:var(--bv-red);box-shadow:0 0 0 3px rgba(226,35,26,.08);}
+  form textarea{min-height:74px;resize:vertical;}
+
+  /* Toast */
+  .toast{position:fixed;bottom:24px;right:24px;background:var(--bv-ink);color:#fff;padding:14px 18px;border-radius:12px;box-shadow:var(--shadow-lg);font-size:13px;display:flex;gap:10px;align-items:center;z-index:100;transform:translateX(400px);transition:transform .3s;max-width:340px;}
+  .toast.show{transform:none;}
+  .toast.ok{background:var(--ok);}
+  .toast.warn{background:var(--warn);}
+  .toast.danger{background:var(--danger);}
+
+  /* Modal */
+  .modal{position:fixed;inset:0;background:rgba(15,23,42,.5);display:none;align-items:center;justify-content:center;z-index:50;padding:20px;}
+  .modal.show{display:flex;}
+  .modal .box{background:#fff;border-radius:14px;width:100%;max-width:560px;max-height:90vh;overflow:auto;box-shadow:var(--shadow-lg);}
+  .modal .h{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;}
+  .modal .h h3{flex:1;font-size:16px;font-weight:700;}
+  .modal .h .close{font-size:22px;cursor:pointer;color:var(--muted);background:none;border:none;}
+  .modal .b{padding:22px;}
+  .modal .f{padding:14px 22px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:10px;background:var(--bg-2);}
+
+  .progress{height:8px;background:var(--bg);border-radius:6px;overflow:hidden;}
+  .progress span{display:block;height:100%;background:linear-gradient(90deg,var(--ok),#22C55E);}
+
+  .stat-row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px;}
+  .stat-row:last-child{border:none;}
+  .stat-row .v{font-weight:700;}
+
+  .pill{display:inline-block;padding:3px 9px;background:var(--bv-red-soft);color:var(--bv-red-dark);border-radius:5px;font-size:11px;font-weight:700;margin-right:4px;text-transform:uppercase;letter-spacing:.5px;}
+
+  .empty{padding:40px;text-align:center;color:var(--muted);font-size:13px;}
+</style>
+</head>
+<body>
+
+<aside>
+  <div class="brand">
+    <div class="logo"><img src="logo.svg" alt="BV"></div>
+    <div class="txt">
+      <h1>VeritasLab GT</h1>
+      <small>Bureau Veritas GT</small>
+    </div>
+  </div>
+  <nav>
+    <div class="group">Principal</div>
+    <a class="nav-link active" data-section="dashboard"><span class="ico">📊</span> Dashboard</a>
+    <a class="nav-link" data-section="equipos"><span class="ico">⚙️</span> Equipos</a>
+    <a class="nav-link" data-section="detalle"><span class="ico">📋</span> Detalle equipo</a>
+    <a class="nav-link" data-section="calendario"><span class="ico">📅</span> Calendario</a>
+
+    <div class="group">Operación</div>
+    <a class="nav-link" data-section="calibracion"><span class="ico">✓</span> Registrar calibración</a>
+    <a class="nav-link" data-section="documentos"><span class="ico">📁</span> Documentos</a>
+    <a class="nav-link" data-section="notificaciones"><span class="ico">🔔</span> Notificaciones</a>
+    <a class="nav-link" data-section="correo"><span class="ico">✉️</span> Plantilla correo</a>
+
+    <div class="group">Administración</div>
+    <a class="nav-link" data-section="minutas"><span class="ico">📝</span> Minutas</a>
+    <a class="nav-link" data-section="usuarios"><span class="ico">👥</span> Usuarios</a>
+    <a class="nav-link" data-section="reportes"><span class="ico">📈</span> Reportes</a>
+  </nav>
+  <div class="sidebar-footer">
+    <div style="color:#94A3B8;">Bureau Veritas Guatemala</div>
+    <div>v1.0 · Mockup demo</div>
+  </div>
+</aside>
+
+<main>
+  <header class="topbar">
+    <div style="flex:1;">
+      <div class="breadcrumb" id="page-crumb">Inicio</div>
+      <h2 id="page-title">Dashboard</h2>
+    </div>
+    <div class="search"><input id="globalSearch" placeholder="Buscar por ID, serial o nombre..."></div>
+    <button class="iconbtn" onclick="go('notificaciones')" title="Notificaciones">🔔<span class="dot" id="bellCount">3</span></button>
+    <div class="user">
+      <div style="text-align:right;">
+        <div class="name">Rosa Castro</div>
+        <div class="role">Coordinadora Calidad</div>
+      </div>
+      <div class="avatar">RC</div>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <section class="section active" id="dashboard">
+      <div class="kpis">
+        <div class="kpi info"><div class="lbl"><span class="e">⚙️</span> Equipos totales</div><div class="val" id="kpi-total">0</div><div class="delta" id="kpi-total-sub">—</div></div>
+        <div class="kpi ok"><div class="lbl"><span class="e">✅</span> Al día</div><div class="val" id="kpi-ok">0</div><div class="delta" id="kpi-ok-sub">—</div></div>
+        <div class="kpi warn"><div class="lbl"><span class="e">⏰</span> Próximos 30 días</div><div class="val" id="kpi-warn">0</div><div class="delta">Requieren atención</div></div>
+        <div class="kpi danger"><div class="lbl"><span class="e">⚠️</span> Vencidos</div><div class="val" id="kpi-danger">0</div><div class="delta">Acción inmediata</div></div>
+      </div>
+
+      <div class="two">
+        <div class="card">
+          <div class="card-h"><h3>Próximas calibraciones</h3><span class="sub" id="upc-sub">—</span><button class="btn btn-sm" data-go="equipos">Ver todos →</button></div>
+          <div class="card-b tight">
+            <table>
+              <thead><tr><th>ID</th><th>Equipo</th><th>Ubicación</th><th>Próxima</th><th>Estado</th></tr></thead>
+              <tbody id="upcoming-rows"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><h3>Actividad reciente</h3></div>
+          <div class="card-b">
+            <div class="tl" id="activity-tl"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="two-eq">
+        <div class="card">
+          <div class="card-h"><h3>Cumplimiento por categoría</h3></div>
+          <div class="card-b" id="categories-bars"></div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h3>Resumen rápido</h3></div>
+          <div class="card-b" id="summary-rows"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EQUIPOS -->
+    <section class="section" id="equipos">
+      <div class="filters">
+        <select id="f-cat"><option value="">Todas las categorías</option></select>
+        <select id="f-loc"><option value="">Todas las ubicaciones</option></select>
+        <select id="f-est"><option value="">Cualquier estado</option><option value="ok">Al día</option><option value="warn">Próximos 30 días</option><option value="danger">Vencidos</option></select>
+        <input id="f-q" placeholder="Buscar ID, equipo, serial...">
+        <button class="btn btn-primary" onclick="openModal('eqModal')">＋ Nuevo equipo</button>
+        <button class="btn" onclick="exportCSV()">📥 Exportar CSV</button>
+        <button class="btn" onclick="resetData()" title="Restaurar datos demo">🔄</button>
+      </div>
+
+      <div class="card">
+        <div class="card-b tight">
+          <table>
+            <thead><tr><th>ID</th><th>Equipo</th><th>Categoría</th><th>Ubicación</th><th>Fabricante</th><th>Serial</th><th>Frec.</th><th>Última</th><th>Próxima</th><th>A2LA</th><th>Estado</th></tr></thead>
+            <tbody id="eq-rows"></tbody>
+          </table>
+          <div id="eq-empty" class="empty" style="display:none;">No hay equipos que coincidan con los filtros.</div>
+        </div>
+      </div>
+      <div style="text-align:center;color:var(--muted);font-size:12px;" id="eq-count"></div>
+    </section>
+
+    <!-- DETALLE -->
+    <section class="section" id="detalle">
+      <div class="card" id="detalle-card"></div>
+      <div class="two">
+        <div class="card">
+          <div class="card-h"><h3>Historial de calibraciones</h3></div>
+          <div class="card-b"><div class="tl" id="hist-tl"></div></div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h3>Documentos adjuntos</h3><button class="btn btn-sm btn-primary" onclick="document.getElementById('doc-up-detail').click()">＋ Subir</button>
+            <input type="file" id="doc-up-detail" hidden onchange="addDocFromDetail(event)">
+          </div>
+          <div class="card-b" id="docs-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CALENDARIO -->
+    <section class="section" id="calendario">
+      <div class="card">
+        <div class="card-h">
+          <h3 id="cal-title">Mayo 2026</h3>
+          <button class="btn btn-sm" onclick="calMove(-1)">‹ Anterior</button>
+          <button class="btn btn-sm" onclick="calMove(1)">Siguiente ›</button>
+          <span style="margin-left:14px;font-size:12px;color:var(--muted);display:flex;gap:6px;">
+            <span class="badge b-ok">Al día</span>
+            <span class="badge b-warn">Próximo</span>
+            <span class="badge b-danger">Vencido</span>
+          </span>
+        </div>
+        <div class="card-b">
+          <div class="cal" id="calendar-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- NUEVA CALIBRACION -->
+    <section class="section" id="calibracion">
+      <div class="card">
+        <div class="card-h"><h3>Registrar calibración</h3><span class="sub">Actualiza fecha de última y próxima del equipo</span></div>
+        <div class="card-b">
+          <form id="cal-form" onsubmit="event.preventDefault();saveCalibration();">
+            <div class="row">
+              <div><label>Equipo *</label><select id="cf-eq" required></select></div>
+              <div><label>Tipo *</label>
+                <select id="cf-tipo" required>
+                  <option value="Calibración programada">Calibración programada</option>
+                  <option value="Verificación interna">Verificación interna</option>
+                  <option value="Mantenimiento correctivo">Mantenimiento correctivo</option>
+                </select>
+              </div>
+            </div>
+            <div class="row">
+              <div><label>Fecha de calibración *</label><input type="date" id="cf-fecha" required></div>
+              <div><label>Próxima (auto)</label><input type="date" id="cf-next" disabled></div>
+            </div>
+            <div class="row">
+              <div><label>Proveedor / Técnico</label><input type="text" id="cf-prov" placeholder="QC Internacional"></div>
+              <div><label>Costo (Q)</label><input type="number" id="cf-costo" step="0.01" placeholder="1250.00"></div>
+            </div>
+            <div class="row">
+              <div><label>Resultado *</label>
+                <select id="cf-result" required>
+                  <option value="Conforme">Conforme</option>
+                  <option value="Conforme con observaciones">Conforme con observaciones</option>
+                  <option value="No conforme">No conforme</option>
+                </select>
+              </div>
+              <div><label>Certificado nº</label><input type="text" id="cf-cert" placeholder="QC-2026-0481"></div>
+            </div>
+            <div style="margin-bottom:14px;"><label>Observaciones</label><textarea id="cf-obs"></textarea></div>
+            <div style="margin-bottom:14px;">
+              <label>Adjuntar certificado (PDF / imagen)</label>
+              <div class="dropzone" onclick="document.getElementById('cf-file').click()">
+                <div class="ico">📎</div>
+                <div id="cf-file-name" style="font-size:13px;font-weight:600;">Haz clic o arrastra el archivo</div>
+                <small style="color:var(--muted);">PDF, JPG, PNG · Max 20 MB</small>
+              </div>
+              <input type="file" id="cf-file" hidden onchange="document.getElementById('cf-file-name').textContent=this.files[0]?.name||'Haz clic o arrastra el archivo';">
+            </div>
+            <div style="display:flex;gap:10px;">
+              <button class="btn btn-primary" type="submit">💾 Guardar calibración</button>
+              <button class="btn" type="reset">Cancelar</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- DOCUMENTOS -->
+    <section class="section" id="documentos">
+      <div class="card">
+        <div class="card-h"><h3>Carga centralizada de documentos</h3><span class="sub" id="doc-count"></span></div>
+        <div class="card-b">
+          <div class="dropzone" onclick="document.getElementById('doc-up-main').click()">
+            <div class="ico">☁️</div>
+            <div style="font-size:15px;font-weight:600;margin-bottom:6px;">Arrastra tus archivos aquí o haz clic</div>
+            <div style="font-size:12px;color:var(--muted);">Certificados, procedimientos, manuales, fotos · Max 50 MB por archivo</div>
+            <button class="btn btn-primary" style="margin-top:12px;" onclick="event.stopPropagation();document.getElementById('doc-up-main').click()">Seleccionar archivos</button>
+            <input type="file" id="doc-up-main" hidden multiple onchange="addDocsMain(event)">
+          </div>
+          <div class="files" id="doc-files"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- NOTIFICACIONES -->
+    <section class="section" id="notificaciones">
+      <div class="card">
+        <div class="card-h"><h3>Notificaciones</h3><span class="sub" id="notif-count"></span><button class="btn btn-sm" onclick="markAllRead()">✓ Marcar todo como leído</button></div>
+        <div class="card-b" id="notifs-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><h3>Reglas de envío automático</h3></div>
+        <div class="card-b tight">
+          <table>
+            <thead><tr><th>Disparador</th><th>Destinatarios</th><th>Canal</th><th>Frecuencia</th><th>Estado</th></tr></thead>
+            <tbody>
+              <tr><td>Faltan 60 días</td><td>Responsable de área</td><td>Correo + In-app</td><td>1 vez</td><td><span class="badge b-ok">Activo</span></td></tr>
+              <tr><td>Faltan 30 días</td><td>Coordinador de calidad</td><td>Correo + In-app</td><td>1 vez</td><td><span class="badge b-ok">Activo</span></td></tr>
+              <tr><td>Faltan 7 días</td><td>Coordinador + Responsable</td><td>Correo + In-app</td><td>Diario</td><td><span class="badge b-ok">Activo</span></td></tr>
+              <tr><td>Vencido</td><td>Coordinador + Gerencia</td><td>Correo urgente</td><td>Diario</td><td><span class="badge b-ok">Activo</span></td></tr>
+              <tr><td>Resumen semanal</td><td>Coordinador</td><td>Correo</td><td>Lunes 08:00</td><td><span class="badge b-ok">Activo</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- CORREO -->
+    <section class="section" id="correo">
+      <div class="card">
+        <div class="card-h"><h3>Vista previa del correo automático (vencimiento próximo)</h3><button class="btn btn-sm" onclick="toast('Correo de prueba enviado','ok')">📤 Enviar prueba</button></div>
+        <div class="card-b" style="background:var(--bg);">
+          <div class="mailpv">
+            <div class="mh">
+              <div><b>De:</b> VeritasLab GT &lt;notificaciones@bureauveritas.gt&gt;</div>
+              <div><b>Para:</b> rosa.castro@bureauveritas.com; calidad.gt@bureauveritas.com</div>
+              <div><b>Asunto:</b> ⚠ <span id="mail-subj">3</span> equipos requieren atención esta semana</div>
+            </div>
+            <div class="mb">
+              <div class="mhead"><h2>VeritasLab GT — Aviso de calibración</h2><div style="font-size:11px;opacity:.85;margin-top:4px;letter-spacing:1px;">BUREAU VERITAS GUATEMALA</div></div>
+              <p>Hola Rosa,</p>
+              <p>Los siguientes equipos vencen en los próximos 7 días o ya están vencidos y requieren tu atención:</p>
+              <div class="alert">⚠ <b id="mail-vencidos">1 equipo vencido</b> requiere acción inmediata.</div>
+              <table class="eq" id="mail-table"></table>
+              <p style="text-align:center;margin:18px 0;"><a class="btn btn-primary" style="text-decoration:none;">Ver en VeritasLab GT →</a></p>
+              <div class="footer">Este correo fue generado automáticamente por VeritasLab GT.<br>Bureau Veritas Guatemala · Para configurar tus notificaciones, ingresa a tu perfil.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MINUTAS -->
+    <section class="section" id="minutas">
+      <div class="filters">
+        <input placeholder="Buscar minuta..." id="m-q">
+        <button class="btn btn-primary" onclick="openModal('minModal')">＋ Nueva minuta</button>
+      </div>
+      <div class="card">
+        <div class="card-b tight">
+          <table>
+            <thead><tr><th>Fecha</th><th>Asunto</th><th>Coordinador</th><th>Asistentes</th><th>Acuerdos</th><th></th></tr></thead>
+            <tbody id="min-rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- USUARIOS -->
+    <section class="section" id="usuarios">
+      <div class="filters"><button class="btn btn-primary">＋ Nuevo usuario</button></div>
+      <div class="card">
+        <div class="card-b tight">
+          <table>
+            <thead><tr><th>Usuario</th><th>Correo</th><th>Rol</th><th>Área</th><th>Último acceso</th><th>Estado</th></tr></thead>
+            <tbody>
+              <tr><td><div style="display:flex;gap:10px;align-items:center;"><div class="avatar" style="width:30px;height:30px;font-size:11px;">RC</div><b>Rosa Castro</b></div></td><td>rosa.castro@bureauveritas.com</td><td><span class="pill">Coordinador</span></td><td>Calidad</td><td>hoy 10:24</td><td><span class="badge b-ok">Activo</span></td></tr>
+              <tr><td><div style="display:flex;gap:10px;align-items:center;"><div class="avatar" style="width:30px;height:30px;font-size:11px;background:linear-gradient(135deg,#0EA5E9,#0284C7);">JA</div><b>Julio Aquino</b></div></td><td>julio.aquino@bureauveritas.com</td><td><span class="pill">Técnico</span></td><td>Analítica</td><td>hoy 09:15</td><td><span class="badge b-ok">Activo</span></td></tr>
+              <tr><td><div style="display:flex;gap:10px;align-items:center;"><div class="avatar" style="width:30px;height:30px;font-size:11px;background:linear-gradient(135deg,#16A34A,#15803D);">JH</div><b>Josué Herrera</b></div></td><td>josue.herrera@bureauveritas.com</td><td><span class="pill">Admin</span></td><td>Gerencia</td><td>ayer</td><td><span class="badge b-ok">Activo</span></td></tr>
+              <tr><td><div style="display:flex;gap:10px;align-items:center;"><div class="avatar" style="width:30px;height:30px;font-size:11px;background:#94A3B8;">A2</div><b>Auditor A2LA</b></div></td><td>auditor@a2la.org</td><td><span class="pill">Lectura</span></td><td>Externo</td><td>2026-03-12</td><td><span class="badge b-muted">Inactivo</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- REPORTES -->
+    <section class="section" id="reportes">
+      <div class="kpis">
+        <div class="kpi info"><div class="lbl"><span class="e">📋</span> Calibraciones del año</div><div class="val" id="rep-year">218</div></div>
+        <div class="kpi ok"><div class="lbl"><span class="e">✓</span> Conformidad</div><div class="val">96.3%</div></div>
+        <div class="kpi warn"><div class="lbl"><span class="e">💰</span> Costo (Q)</div><div class="val">142,580</div></div>
+        <div class="kpi danger"><div class="lbl"><span class="e">⚠</span> No conformidades</div><div class="val">8</div></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h3>Generar reporte</h3><span class="sub">Descarga directa en CSV / PDF</span></div>
+        <div class="card-b">
+          <form onsubmit="event.preventDefault();generateReport();">
+            <div class="row">
+              <div><label>Tipo de reporte *</label>
+                <select id="rep-tipo">
+                  <option value="inventario">Inventario completo (formato A2LA)</option>
+                  <option value="vencidos">Equipos vencidos</option>
+                  <option value="proximos">Equipos próximos a vencer (30 días)</option>
+                  <option value="categoria">Resumen por categoría</option>
+                  <option value="ubicacion">Resumen por ubicación</option>
+                </select>
+              </div>
+              <div><label>Formato *</label>
+                <select id="rep-fmt">
+                  <option value="csv">CSV (Excel compatible)</option>
+                  <option value="json">JSON</option>
+                  <option value="print">PDF (vista impresión)</option>
+                </select>
+              </div>
+            </div>
+            <div class="row">
+              <div><label>Desde</label><input type="date" id="rep-from" value="2026-01-01"></div>
+              <div><label>Hasta</label><input type="date" id="rep-to" value="2026-04-28"></div>
+            </div>
+            <button class="btn btn-primary" type="submit">📊 Generar y descargar</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<!-- MODAL: NUEVO EQUIPO -->
+<div class="modal" id="eqModal">
+  <div class="box">
+    <div class="h"><h3>＋ Nuevo equipo</h3><button class="close" onclick="closeModal('eqModal')">×</button></div>
+    <div class="b">
+      <form id="eq-form" onsubmit="event.preventDefault();saveEquipo();">
+        <div class="row">
+          <div><label>ID interno *</label><input id="eq-id" required placeholder="AN-25"></div>
+          <div><label>Categoría *</label>
+            <select id="eq-cat" required>
+              <option value="Cristalería">Cristalería</option>
+              <option value="Equipo de referencia">Equipo de referencia</option>
+              <option value="Softlines / Analítico">Softlines / Analítico</option>
+              <option value="Reemplazable">Reemplazable</option>
+              <option value="Patrón / Réplica">Patrón / Réplica</option>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <div><label>Nombre del equipo *</label><input id="eq-name" required placeholder="MINI ANEMOMETER"></div>
+          <div><label>Ubicación *</label>
+            <select id="eq-loc" required>
+              <option>ANALITICA</option><option>BODEGA</option><option>MICRO</option><option>SOFTLINES</option><option>QUIMICA</option>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <div><label>Fabricante</label><input id="eq-mfr" placeholder="FLUKE"></div>
+          <div><label>Serial / Nº</label><input id="eq-sn" placeholder="80519043"></div>
+        </div>
+        <div class="row">
+          <div><label>Frecuencia *</label>
+            <select id="eq-freq" required>
+              <option value="12">Anual</option>
+              <option value="6">Semestral</option>
+              <option value="3">Trimestral</option>
+              <option value="1">Mensual</option>
+            </select>
+          </div>
+          <div><label>Última calibración *</label><input type="date" id="eq-last" required></div>
+        </div>
+        <div class="row">
+          <div><label>A2LA</label>
+            <select id="eq-a2la"><option value="">No</option><option value="Y">Sí</option></select>
+          </div>
+          <div><label>Procedimiento</label><input id="eq-proc" placeholder="CPSD-AN-EQ00019"></div>
+        </div>
+        <div><label>Comentarios</label><textarea id="eq-obs"></textarea></div>
+      </form>
+    </div>
+    <div class="f"><button class="btn" onclick="closeModal('eqModal')">Cancelar</button><button class="btn btn-primary" onclick="document.getElementById('eq-form').requestSubmit()">💾 Guardar equipo</button></div>
+  </div>
+</div>
+
+<!-- MODAL: NUEVA MINUTA -->
+<div class="modal" id="minModal">
+  <div class="box">
+    <div class="h"><h3>＋ Nueva minuta</h3><button class="close" onclick="closeModal('minModal')">×</button></div>
+    <div class="b">
+      <form id="min-form" onsubmit="event.preventDefault();saveMinuta();">
+        <div class="row">
+          <div><label>Fecha *</label><input type="date" id="m-date" required></div>
+          <div><label>Coordinador *</label><input id="m-coord" required value="Josué Herrera"></div>
+        </div>
+        <div><label>Asunto *</label><input id="m-subj" required placeholder="Reunión Q2 2026"></div>
+        <div style="margin-top:14px;"><label>Asistentes (separados por coma)</label><input id="m-att" value="Rosa Castro, Julio Aquino, Josué Herrera"></div>
+        <div style="margin-top:14px;"><label>Acuerdos *</label><textarea id="m-agr" required placeholder="1. ...&#10;2. ..."></textarea></div>
+      </form>
+    </div>
+    <div class="f"><button class="btn" onclick="closeModal('minModal')">Cancelar</button><button class="btn btn-primary" onclick="document.getElementById('min-form').requestSubmit()">💾 Guardar minuta</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   VeritasLab GT — Mockup funcional
+   Persistencia con localStorage
+============================================================ */
+
+const TODAY = new Date('2026-04-28');
+const STORAGE_KEY = 'veritaslab-gt-v1';
+
+const SEED = {
+  equipos: [
+    {id:'AN-01',cat:'Equipo de referencia',name:'MINI ANEMOMETER',loc:'ANALITICA',mfr:'QC INTERNACIONAL',sn:'2005525453',freq:12,last:'2025-05-01',a2la:'Y',proc:'CPSD-AN-EQ00019',obs:'Verificación interna trimestral.'},
+    {id:'CV-01',cat:'Equipo de referencia',name:'ANGLE PROTRACTOR',loc:'BODEGA',mfr:'ARAGON Y VALENCIA',sn:'n/a',freq:12,last:'2024-11-01',a2la:'Y',proc:'',obs:''},
+    {id:'RS-97',cat:'Equipo de referencia',name:'DIGITAL TACHOMETER',loc:'BODEGA',mfr:'FISHER SCIENTIFIC',sn:'80519043',freq:12,last:'2021-09-09',a2la:'Y',proc:'',obs:'Out of service.'},
+    {id:'CR-014',cat:'Cristalería',name:'BALON 10 ML',loc:'ANALITICA',mfr:'',sn:'',freq:12,last:'2024-10-01',a2la:'',proc:'CPSD-AN-EQ00019-VOLUMETRIC',obs:''},
+    {id:'CR-015',cat:'Cristalería',name:'BALON 25 ML',loc:'ANALITICA',mfr:'',sn:'',freq:12,last:'2024-10-01',a2la:'',proc:'CPSD-AN-EQ00019-VOLUMETRIC',obs:''},
+    {id:'CR-018',cat:'Cristalería',name:'PROBETA 100 ML',loc:'ANALITICA',mfr:'',sn:'',freq:12,last:'2024-10-01',a2la:'',proc:'CPSD-AN-EQ00020',obs:''},
+    {id:'SA-208',cat:'Softlines / Analítico',name:'BALANZA ANALÍTICA',loc:'SOFTLINES',mfr:'METTLER TOLEDO',sn:'B845221',freq:12,last:'2025-05-22',a2la:'Y',proc:'',obs:''},
+    {id:'RM-045',cat:'Reemplazable',name:'TERMÓMETRO DIGITAL',loc:'MICRO',mfr:'FLUKE',sn:'FK-220045',freq:12,last:'2025-06-04',a2la:'',proc:'',obs:''},
+    {id:'RE-12',cat:'Patrón / Réplica',name:'PESA PATRÓN 100 g',loc:'BODEGA',mfr:'OHAUS',sn:'OH-991122',freq:12,last:'2025-08-15',a2la:'Y',proc:'',obs:''},
+    {id:'AN-12',cat:'Equipo de referencia',name:'pH METER',loc:'ANALITICA',mfr:'HANNA',sn:'H-7765',freq:12,last:'2026-04-28',a2la:'Y',proc:'',obs:''},
+    {id:'SA-110',cat:'Softlines / Analítico',name:'BALANZA TÉCNICA',loc:'SOFTLINES',mfr:'OHAUS',sn:'O-44521',freq:12,last:'2025-05-05',a2la:'Y',proc:'',obs:''},
+    {id:'RM-022',cat:'Reemplazable',name:'TERMOHIGRÓMETRO',loc:'MICRO',mfr:'EXTECH',sn:'EX-7780',freq:12,last:'2025-05-14',a2la:'',proc:'',obs:''},
+  ],
+  calibraciones: [
+    {eqId:'AN-01',fecha:'2025-05-01',tipo:'Calibración programada',prov:'QC Internacional',cert:'QC-2025-0481',result:'Conforme',obs:'',by:'Rosa Castro',ts:'2025-05-01T09:00'},
+    {eqId:'AN-12',fecha:'2026-04-28',tipo:'Calibración programada',prov:'Hanna',cert:'HN-2026-114',result:'Conforme',obs:'',by:'Julio Aquino',ts:'2026-04-28T10:24'},
+  ],
+  documentos: [
+    {name:'QC-2025-0481.pdf',size:'2.4 MB',by:'Rosa Castro',date:'2025-05-01',eqId:'AN-01',type:'Certificado'},
+    {name:'manual_balanza_SA-208.pdf',size:'8.7 MB',by:'Julio Aquino',date:'2026-03-15',eqId:'SA-208',type:'Manual'},
+    {name:'reporte_mensual_abril.xlsx',size:'420 KB',by:'Rosa Castro',date:'2026-04-27',eqId:'',type:'Reporte'},
+  ],
+  notifs: [
+    {tipo:'danger',ico:'⚠',titulo:'Calibración vencida — CR-014 BALON 10 ML',texto:'209 días vencido. Acción inmediata.',when:'hace 5 min',read:false,eqId:'CR-014'},
+    {tipo:'warn',ico:'⏰',titulo:'AN-01 vence en 3 días',texto:'Programar calibración con QC Internacional.',when:'hace 2 horas',read:false,eqId:'AN-01'},
+    {tipo:'ok',ico:'✓',titulo:'Calibración registrada — AN-12 pH METER',texto:'Resultado conforme · certificado adjuntado.',when:'hoy 09:15',read:false,eqId:'AN-12'},
+    {tipo:'info',ico:'📁',titulo:'Documento nuevo subido',texto:'Rosa Castro subió "QC-2026-0481.pdf" en AN-01.',when:'hoy 09:14',read:true,eqId:''},
+    {tipo:'warn',ico:'⏰',titulo:'14 equipos vencen en los próximos 30 días',texto:'Resumen semanal · revisar calendario.',when:'lunes 08:00',read:true,eqId:''},
+  ],
+  minutas: [
+    {fecha:'2026-04-26',asunto:'Reunión Q2 2026',coord:'Josué Herrera',asistentes:'Rosa Castro, Julio Aquino, Josué Herrera, Ana López, Pedro Martínez',acuerdos:'1. Renovar contrato QC Internacional\n2. Adquirir 2 patrones nuevos\n3. Auditoría A2LA en julio'},
+    {fecha:'2026-01-15',asunto:'Cierre Q1 2026',coord:'Josué Herrera',asistentes:'Rosa Castro, Julio Aquino, Josué Herrera, Ana López, Pedro Martínez, Carlos Pineda',acuerdos:'1. Aprobar plan anual\n2. Renovar A2LA\n3. Capacitación de personal nuevo\n4. Implementar VeritasLab GT'},
+    {fecha:'2024-09-12',asunto:'Revisión programa calibración',coord:'Josué Herrera',asistentes:'Rosa Castro, Julio Aquino, Josué Herrera, Ana López',acuerdos:'1. Migrar Excel a sistema web\n2. Definir roles'},
+  ],
+  activity: [
+    {when:'Hoy 10:24',what:'Calibración registrada · AN-12',who:'Julio Aquino'},
+    {when:'Hoy 09:15',what:'Certificado subido · AN-12',who:'Rosa Castro'},
+    {when:'Ayer 16:40',what:'Equipo registrado · SA-301',who:'Rosa Castro'},
+    {when:'Ayer 11:02',what:'Equipo dado de baja · RS-12',who:'Julio Aquino'},
+    {when:'26/04 14:22',what:'Minuta creada · Reunión Q2',who:'Josué Herrera'},
+  ],
+};
+
+let DB = load();
+let currentEqId = 'AN-01';
+let calMonth = new Date(2026,4,1);
+
+function load(){ try{const d=JSON.parse(localStorage.getItem(STORAGE_KEY));return d||structuredClone(SEED);}catch(e){return structuredClone(SEED);} }
+function save(){ localStorage.setItem(STORAGE_KEY,JSON.stringify(DB)); }
+function resetData(){ if(confirm('¿Restaurar datos demo? Se perderán los cambios.')){ DB=structuredClone(SEED); save(); renderAll(); toast('Datos restaurados','ok'); } }
+
+function nextDate(last,freq){
+  const d=new Date(last); d.setMonth(d.getMonth()+(+freq||12));
+  return d.toISOString().slice(0,10);
+}
+function daysTo(date){ return Math.ceil((new Date(date)-TODAY)/(1000*60*60*24)); }
+function statusOf(eq){
+  if(eq.estado==='baja') return {key:'muted',label:'Baja'};
+  const next=nextDate(eq.last,eq.freq);
+  const d=daysTo(next);
+  if(d<0) return {key:'danger',label:'Vencido',days:d,next};
+  if(d<=30) return {key:'warn',label:`${d} días`,days:d,next};
+  return {key:'ok',label:'Al día',days:d,next};
+}
+
+/* ===== Toast ===== */
+let toastT;
+function toast(msg,type='ok'){
+  const t=document.getElementById('toast');
+  t.className=`toast show ${type}`;
+  t.textContent=msg;
+  clearTimeout(toastT);
+  toastT=setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+/* ===== Modal ===== */
+function openModal(id){ document.getElementById(id).classList.add('show'); }
+function closeModal(id){ document.getElementById(id).classList.remove('show'); }
+
+/* ===== Navigation ===== */
+const TITLES={dashboard:'Dashboard',equipos:'Inventario de equipos',detalle:'Detalle de equipo',calendario:'Calendario de calibraciones',calibracion:'Registrar calibración',documentos:'Documentos',notificaciones:'Notificaciones',correo:'Plantilla de correo automático',minutas:'Minutas de reunión',usuarios:'Usuarios y roles',reportes:'Reportes'};
+const CRUMBS={dashboard:'Inicio',equipos:'Inicio / Equipos',detalle:'Inicio / Equipos / Detalle',calendario:'Inicio / Calendario',calibracion:'Inicio / Operación',documentos:'Inicio / Operación / Documentos',notificaciones:'Inicio / Operación / Notificaciones',correo:'Inicio / Operación / Correo',minutas:'Inicio / Administración',usuarios:'Inicio / Administración',reportes:'Inicio / Administración'};
+function go(id){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelector(`.nav-link[data-section="${id}"]`)?.classList.add('active');
+  document.getElementById('page-title').textContent=TITLES[id]||id;
+  document.getElementById('page-crumb').textContent=CRUMBS[id]||'';
+  if(id==='detalle') renderDetalle();
+  if(id==='calendario') renderCalendar();
+  if(id==='calibracion') populateCalForm();
+  if(id==='dashboard') renderDashboard();
+  if(id==='equipos') renderEquipos();
+  if(id==='documentos') renderDocs();
+  if(id==='notificaciones') renderNotifs();
+  if(id==='correo') renderMail();
+  if(id==='minutas') renderMinutas();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('.nav-link').forEach(a=>a.addEventListener('click',()=>go(a.dataset.section)));
+document.querySelectorAll('[data-go]').forEach(a=>a.addEventListener('click',()=>go(a.dataset.go)));
+
+/* ===== Dashboard ===== */
+function renderDashboard(){
+  const stats={total:DB.equipos.length,ok:0,warn:0,danger:0};
+  DB.equipos.forEach(e=>{const s=statusOf(e);stats[s.key]=(stats[s.key]||0)+1;});
+  document.getElementById('kpi-total').textContent=stats.total;
+  document.getElementById('kpi-ok').textContent=stats.ok;
+  document.getElementById('kpi-warn').textContent=stats.warn;
+  document.getElementById('kpi-danger').textContent=stats.danger;
+  document.getElementById('kpi-total-sub').textContent=`Activos: ${stats.total - (stats.muted||0)}`;
+  document.getElementById('kpi-ok-sub').textContent=stats.total ? `${(stats.ok/stats.total*100).toFixed(1)}% del total` : '—';
+
+  // upcoming
+  const upc=DB.equipos.map(e=>({eq:e,s:statusOf(e)})).filter(x=>x.s.key!=='muted').sort((a,b)=>a.s.days-b.s.days).slice(0,6);
+  document.getElementById('upc-sub').textContent=`${upc.length} próximos`;
+  document.getElementById('upcoming-rows').innerHTML=upc.map(({eq,s})=>`
+    <tr onclick="openEq('${eq.id}')"><td><span class="id">${eq.id}</span></td><td>${eq.name}</td><td>${eq.loc}</td><td>${s.next||'—'}</td><td><span class="badge b-${s.key}">${s.label}</span></td></tr>
+  `).join('');
+
+  // activity
+  document.getElementById('activity-tl').innerHTML=DB.activity.slice(0,5).map(a=>`
+    <div class="tl-item"><div class="when">${a.when}</div><div class="what">${a.what}</div><div class="who">${a.who}</div></div>
+  `).join('');
+
+  // categories
+  const cats={};
+  DB.equipos.forEach(e=>{ if(!cats[e.cat]) cats[e.cat]={t:0,ok:0}; cats[e.cat].t++; if(statusOf(e).key==='ok') cats[e.cat].ok++; });
+  document.getElementById('categories-bars').innerHTML=Object.entries(cats).map(([k,v])=>{
+    const pct=v.t?(v.ok/v.t*100):0;
+    return `<div style="margin-bottom:14px;"><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px;"><b>${k}</b><span style="color:var(--muted);">${v.ok}/${v.t} · ${pct.toFixed(0)}%</span></div><div class="progress"><span style="width:${pct}%"></span></div></div>`;
+  }).join('');
+
+  // summary
+  const locs={};
+  DB.equipos.forEach(e=>{ locs[e.loc]=(locs[e.loc]||0)+1; });
+  const a2la=DB.equipos.filter(e=>e.a2la==='Y').length;
+  document.getElementById('summary-rows').innerHTML=`
+    <div class="stat-row"><span>Equipos con acreditación A2LA</span><span class="v">${a2la}</span></div>
+    <div class="stat-row"><span>Calibraciones registradas (total)</span><span class="v">${DB.calibraciones.length}</span></div>
+    <div class="stat-row"><span>Documentos en sistema</span><span class="v">${DB.documentos.length}</span></div>
+    <div class="stat-row"><span>Notificaciones sin leer</span><span class="v">${DB.notifs.filter(n=>!n.read).length}</span></div>
+    ${Object.entries(locs).map(([k,v])=>`<div class="stat-row"><span>📍 ${k}</span><span class="v">${v}</span></div>`).join('')}
+  `;
+
+  // bell
+  document.getElementById('bellCount').textContent=DB.notifs.filter(n=>!n.read).length;
+}
+
+/* ===== Equipos ===== */
+function renderEquipos(){
+  const cats=[...new Set(DB.equipos.map(e=>e.cat))];
+  const locs=[...new Set(DB.equipos.map(e=>e.loc))];
+  const fc=document.getElementById('f-cat'),fl=document.getElementById('f-loc');
+  fc.innerHTML='<option value="">Todas las categorías</option>'+cats.map(c=>`<option>${c}</option>`).join('');
+  fl.innerHTML='<option value="">Todas las ubicaciones</option>'+locs.map(c=>`<option>${c}</option>`).join('');
+
+  const cat=fc.value, loc=fl.value, est=document.getElementById('f-est').value, q=(document.getElementById('f-q').value||'').toLowerCase();
+  const filtered=DB.equipos.filter(e=>{
+    if(cat && e.cat!==cat) return false;
+    if(loc && e.loc!==loc) return false;
+    const s=statusOf(e);
+    if(est && s.key!==est) return false;
+    if(q && !`${e.id} ${e.name} ${e.sn} ${e.mfr}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  const tb=document.getElementById('eq-rows');
+  if(!filtered.length){ tb.innerHTML=''; document.getElementById('eq-empty').style.display='block'; }
+  else{
+    document.getElementById('eq-empty').style.display='none';
+    tb.innerHTML=filtered.map(e=>{const s=statusOf(e);return `
+      <tr onclick="openEq('${e.id}')">
+        <td><span class="id">${e.id}</span></td>
+        <td><b>${e.name}</b></td>
+        <td>${e.cat}</td>
+        <td>${e.loc}</td>
+        <td>${e.mfr||'—'}</td>
+        <td style="font-family:monospace;font-size:11px;">${e.sn||'—'}</td>
+        <td>${freqLabel(e.freq)}</td>
+        <td>${e.last}</td>
+        <td>${s.next||'—'}</td>
+        <td>${e.a2la==='Y'?'<span class="badge b-bv">A2LA</span>':'—'}</td>
+        <td><span class="badge b-${s.key}">${s.label}</span></td>
+      </tr>`;}).join('');
+  }
+  document.getElementById('eq-count').textContent=`Mostrando ${filtered.length} de ${DB.equipos.length} equipos`;
+}
+function freqLabel(f){return ({12:'Anual',6:'Semestral',3:'Trimestral',1:'Mensual'})[+f]||`${f} meses`;}
+['f-cat','f-loc','f-est','f-q'].forEach(id=>document.getElementById(id)?.addEventListener('input',renderEquipos));
+document.getElementById('globalSearch').addEventListener('input',e=>{
+  const q=e.target.value.toLowerCase();
+  if(q.length>=2){ go('equipos'); document.getElementById('f-q').value=q; renderEquipos(); }
+});
+
+function openEq(id){ currentEqId=id; go('detalle'); }
+
+function saveEquipo(){
+  const id=document.getElementById('eq-id').value.trim();
+  if(DB.equipos.find(e=>e.id===id)){ toast('ID ya existe','danger'); return; }
+  const eq={
+    id,
+    cat:document.getElementById('eq-cat').value,
+    name:document.getElementById('eq-name').value.trim(),
+    loc:document.getElementById('eq-loc').value,
+    mfr:document.getElementById('eq-mfr').value.trim(),
+    sn:document.getElementById('eq-sn').value.trim(),
+    freq:+document.getElementById('eq-freq').value,
+    last:document.getElementById('eq-last').value,
+    a2la:document.getElementById('eq-a2la').value,
+    proc:document.getElementById('eq-proc').value.trim(),
+    obs:document.getElementById('eq-obs').value.trim(),
+  };
+  DB.equipos.unshift(eq);
+  DB.activity.unshift({when:'Ahora',what:`Equipo registrado · ${eq.id}`,who:'Rosa Castro'});
+  save(); closeModal('eqModal'); document.getElementById('eq-form').reset();
+  renderAll(); toast(`Equipo ${eq.id} registrado`,'ok');
+}
+
+/* ===== Detalle ===== */
+function renderDetalle(){
+  const eq=DB.equipos.find(e=>e.id===currentEqId)||DB.equipos[0];
+  if(!eq){ document.getElementById('detalle-card').innerHTML='<div class="empty">No hay equipos.</div>'; return; }
+  currentEqId=eq.id;
+  const s=statusOf(eq);
+  document.getElementById('detalle-card').innerHTML=`
+    <div class="card-h">
+      <h3>${eq.id} · ${eq.name}</h3>
+      <span class="badge b-${s.key}">${s.label}${s.next?' · '+s.next:''}</span>
+      ${eq.a2la==='Y'?'<span class="badge b-bv">A2LA</span>':''}
+      <button class="btn btn-sm" onclick="toast('Editor próximamente','info')">✏️ Editar</button>
+      <button class="btn btn-sm btn-primary" onclick="prefillCalForm('${eq.id}');go('calibracion');">＋ Registrar calibración</button>
+    </div>
+    <div class="card-b">
+      <div class="detail-grid">
+        <div class="field"><label>ID interno</label><div class="v">${eq.id}</div></div>
+        <div class="field"><label>Serial / nº</label><div class="v">${eq.sn||'—'}</div></div>
+        <div class="field"><label>Categoría</label><div class="v">${eq.cat}</div></div>
+        <div class="field"><label>Ubicación</label><div class="v">${eq.loc}</div></div>
+        <div class="field"><label>Fabricante</label><div class="v">${eq.mfr||'—'}</div></div>
+        <div class="field"><label>Procedimiento</label><div class="v">${eq.proc||'—'}</div></div>
+        <div class="field"><label>Frecuencia</label><div class="v">${freqLabel(eq.freq)}</div></div>
+        <div class="field"><label>A2LA</label><div class="v">${eq.a2la==='Y'?'Sí':'No'}</div></div>
+        <div class="field"><label>Última calibración</label><div class="v">${eq.last}</div></div>
+        <div class="field"><label>Próxima calibración</label><div class="v" style="color:var(--${s.key==='ok'?'ok':s.key==='warn'?'warn':'danger'});">${s.next||'—'}</div></div>
+        <div class="field" style="grid-column:1/-1;"><label>Comentarios</label><div class="v">${eq.obs||'Sin observaciones.'}</div></div>
+      </div>
+    </div>
+  `;
+  const hist=DB.calibraciones.filter(c=>c.eqId===eq.id).sort((a,b)=>b.fecha.localeCompare(a.fecha));
+  document.getElementById('hist-tl').innerHTML=hist.length?hist.map(c=>`
+    <div class="tl-item"><div class="when">${c.fecha} · ${c.tipo}</div><div class="what">${c.result}${c.cert?' · Cert: '+c.cert:''}</div><div class="who">${c.prov||c.by}</div></div>
+  `).join(''):'<div class="empty" style="padding:18px;">Sin calibraciones registradas.</div>';
+  const docs=DB.documentos.filter(d=>d.eqId===eq.id);
+  document.getElementById('docs-list').innerHTML=docs.length?docs.map(d=>`
+    <div class="file"><span class="ico">${d.name.endsWith('.pdf')?'📄':d.name.match(/jpg|png|jpeg/i)?'🖼️':'📊'}</span><div class="meta"><div class="name">${d.name}</div><div class="sub">${d.type} · ${d.size} · ${d.date}</div></div><a class="btn btn-sm" onclick="toast('Descarga simulada: '+'${d.name}','info')">⬇</a></div>
+  `).join(''):'<div class="empty">Sin documentos adjuntos.</div>';
+}
+function addDocFromDetail(ev){
+  const f=ev.target.files[0]; if(!f) return;
+  DB.documentos.unshift({name:f.name,size:(f.size/1048576).toFixed(1)+' MB',by:'Rosa Castro',date:new Date().toISOString().slice(0,10),eqId:currentEqId,type:'Certificado'});
+  DB.activity.unshift({when:'Ahora',what:`Documento subido · ${currentEqId}`,who:'Rosa Castro'});
+  save(); renderDetalle(); toast('Documento subido','ok'); ev.target.value='';
+}
+
+/* ===== Calibración ===== */
+function populateCalForm(){
+  const sel=document.getElementById('cf-eq');
+  sel.innerHTML=DB.equipos.map(e=>`<option value="${e.id}">${e.id} · ${e.name}</option>`).join('');
+  document.getElementById('cf-fecha').value=new Date().toISOString().slice(0,10);
+  recalcNext();
+  sel.onchange=recalcNext; document.getElementById('cf-fecha').onchange=recalcNext;
+}
+function prefillCalForm(eqId){ populateCalForm(); document.getElementById('cf-eq').value=eqId; recalcNext(); }
+function recalcNext(){
+  const id=document.getElementById('cf-eq').value;
+  const eq=DB.equipos.find(e=>e.id===id);
+  const f=document.getElementById('cf-fecha').value;
+  if(eq && f) document.getElementById('cf-next').value=nextDate(f,eq.freq);
+}
+function saveCalibration(){
+  const eqId=document.getElementById('cf-eq').value;
+  const fecha=document.getElementById('cf-fecha').value;
+  const eq=DB.equipos.find(e=>e.id===eqId);
+  if(!eq){ toast('Equipo inválido','danger'); return; }
+  DB.calibraciones.unshift({
+    eqId, fecha,
+    tipo:document.getElementById('cf-tipo').value,
+    prov:document.getElementById('cf-prov').value,
+    cert:document.getElementById('cf-cert').value,
+    result:document.getElementById('cf-result').value,
+    obs:document.getElementById('cf-obs').value,
+    by:'Rosa Castro', ts:new Date().toISOString(),
+  });
+  eq.last=fecha;
+  const fname=document.getElementById('cf-file').files[0];
+  if(fname){
+    DB.documentos.unshift({name:fname.name,size:(fname.size/1048576).toFixed(1)+' MB',by:'Rosa Castro',date:fecha,eqId,type:'Certificado'});
+  }
+  DB.notifs.unshift({tipo:'ok',ico:'✓',titulo:`Calibración registrada — ${eq.id} ${eq.name}`,texto:'Resultado '+document.getElementById('cf-result').value,when:'Ahora',read:false,eqId});
+  DB.activity.unshift({when:'Ahora',what:`Calibración registrada · ${eq.id}`,who:'Rosa Castro'});
+  save();
+  toast(`Calibración guardada · próxima: ${nextDate(fecha,eq.freq)}`,'ok');
+  document.getElementById('cal-form').reset(); document.getElementById('cf-file-name').textContent='Haz clic o arrastra el archivo';
+  populateCalForm(); renderAll();
+}
+
+/* ===== Calendario ===== */
+function calMove(d){ calMonth=new Date(calMonth.getFullYear(),calMonth.getMonth()+d,1); renderCalendar(); }
+function renderCalendar(){
+  const months=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  document.getElementById('cal-title').textContent=`${months[calMonth.getMonth()]} ${calMonth.getFullYear()}`;
+  const events={};
+  DB.equipos.forEach(e=>{
+    const next=nextDate(e.last,e.freq);
+    const d=new Date(next);
+    if(d.getFullYear()===calMonth.getFullYear() && d.getMonth()===calMonth.getMonth()){
+      const key=d.getDate();
+      const s=statusOf(e);
+      (events[key]=events[key]||[]).push({eq:e,s});
+    }
+  });
+  const first=new Date(calMonth);
+  let startDay=(first.getDay()+6)%7;
+  const dim=new Date(calMonth.getFullYear(),calMonth.getMonth()+1,0).getDate();
+  const dimPrev=new Date(calMonth.getFullYear(),calMonth.getMonth(),0).getDate();
+  let html=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'].map(d=>`<div class="head">${d}</div>`).join('');
+  for(let i=0;i<startDay;i++){ html+=`<div class="day"><span class="num" style="opacity:.35;">${dimPrev-startDay+i+1}</span></div>`; }
+  for(let i=1;i<=dim;i++){
+    const isToday=i===TODAY.getDate() && calMonth.getMonth()===TODAY.getMonth() && calMonth.getFullYear()===TODAY.getFullYear();
+    const ev=events[i]||[];
+    html+=`<div class="day${isToday?' today':''}"><span class="num">${i}</span>${ev.slice(0,3).map(({eq,s})=>`<span class="ev ${s.key}" onclick="event.stopPropagation();openEq('${eq.id}')">${eq.id} ${eq.name}</span>`).join('')}${ev.length>3?`<span class="ev b-muted">+${ev.length-3}</span>`:''}</div>`;
+  }
+  document.getElementById('calendar-grid').innerHTML=html;
+}
+
+/* ===== Documentos ===== */
+function renderDocs(){
+  document.getElementById('doc-count').textContent=`${DB.documentos.length} archivos`;
+  document.getElementById('doc-files').innerHTML=DB.documentos.map((d,i)=>`
+    <div class="file"><span class="ico">${d.name.endsWith('.pdf')?'📄':d.name.match(/jpg|png|jpeg/i)?'🖼️':'📊'}</span>
+      <div class="meta"><div class="name">${d.name}</div><div class="sub">${d.type} · ${d.size} · ${d.eqId?'Asociado a '+d.eqId+' · ':''}Subido por ${d.by} · ${d.date}</div></div>
+      <button class="btn btn-sm" onclick="toast('Descarga simulada','info')">⬇</button>
+      <button class="btn btn-sm" onclick="DB.documentos.splice(${i},1);save();renderDocs();toast('Archivo eliminado','warn');">🗑</button>
+    </div>
+  `).join('')||'<div class="empty">No hay documentos.</div>';
+}
+function addDocsMain(ev){
+  [...ev.target.files].forEach(f=>{
+    DB.documentos.unshift({name:f.name,size:(f.size/1048576).toFixed(1)+' MB',by:'Rosa Castro',date:new Date().toISOString().slice(0,10),eqId:'',type:'Documento'});
+  });
+  save(); renderDocs(); toast(`${ev.target.files.length} archivo(s) subido(s)`,'ok'); ev.target.value='';
+}
+
+/* ===== Notificaciones ===== */
+function renderNotifs(){
+  const unread=DB.notifs.filter(n=>!n.read).length;
+  document.getElementById('notif-count').textContent=`${unread} sin leer · ${DB.notifs.length} totales`;
+  document.getElementById('notifs-list').innerHTML=DB.notifs.map((n,i)=>`
+    <div class="notif ${n.tipo}${n.read?' read':''}">
+      <div class="ico">${n.ico}</div>
+      <div class="txt">
+        <b>${n.titulo}</b>
+        <p>${n.texto}</p>
+        <div class="actions">
+          ${n.eqId?`<button class="btn btn-sm" onclick="openEq('${n.eqId}')">Ver equipo</button>`:''}
+          ${!n.read?`<button class="btn btn-sm" onclick="DB.notifs[${i}].read=true;save();renderNotifs();renderDashboard();">✓ Leído</button>`:''}
+          <button class="btn btn-sm" onclick="DB.notifs.splice(${i},1);save();renderNotifs();renderDashboard();toast('Notificación eliminada','warn');">🗑 Eliminar</button>
+        </div>
+      </div>
+      <div class="when">${n.when}</div>
+    </div>
+  `).join('')||'<div class="empty">Sin notificaciones.</div>';
+}
+function markAllRead(){ DB.notifs.forEach(n=>n.read=true); save(); renderNotifs(); renderDashboard(); toast('Todas marcadas como leídas','ok'); }
+
+/* ===== Correo preview ===== */
+function renderMail(){
+  const items=DB.equipos.map(e=>({eq:e,s:statusOf(e)})).filter(x=>x.s.key==='warn'||x.s.key==='danger').sort((a,b)=>a.s.days-b.s.days);
+  const ven=items.filter(x=>x.s.key==='danger').length;
+  document.getElementById('mail-subj').textContent=items.length;
+  document.getElementById('mail-vencidos').textContent=`${ven} equipo${ven!==1?'s':''} vencido${ven!==1?'s':''}`;
+  document.getElementById('mail-table').innerHTML=`
+    <tr style="background:var(--bg-2);"><th>ID</th><th>Equipo</th><th>Próxima</th><th>Días</th></tr>
+    ${items.slice(0,8).map(({eq,s})=>`<tr><td>${eq.id}</td><td>${eq.name}</td><td>${s.next}</td><td style="color:${s.key==='danger'?'#DC2626':'#F59E0B'};font-weight:700;">${s.days}</td></tr>`).join('')}
+  `;
+}
+
+/* ===== Minutas ===== */
+function renderMinutas(){
+  const q=(document.getElementById('m-q').value||'').toLowerCase();
+  const filtered=DB.minutas.filter(m=>!q||`${m.asunto} ${m.coord}`.toLowerCase().includes(q));
+  document.getElementById('min-rows').innerHTML=filtered.map((m,i)=>`
+    <tr><td>${m.fecha}</td><td><b>${m.asunto}</b></td><td>${m.coord}</td><td>${m.asistentes.split(',').length}</td><td>${m.acuerdos.split('\n').filter(Boolean).length} acuerdos</td><td><button class="btn btn-sm" onclick="alert('${m.asunto}\\n\\nAsistentes:\\n${m.asistentes}\\n\\nAcuerdos:\\n${m.acuerdos.replace(/\n/g,'\\n').replace(/'/g,'\\\'')}')">👁 Ver</button></td></tr>
+  `).join('')||'<tr><td colspan="6" class="empty">Sin minutas.</td></tr>';
+}
+document.getElementById('m-q').addEventListener('input',renderMinutas);
+function saveMinuta(){
+  DB.minutas.unshift({
+    fecha:document.getElementById('m-date').value,
+    asunto:document.getElementById('m-subj').value,
+    coord:document.getElementById('m-coord').value,
+    asistentes:document.getElementById('m-att').value,
+    acuerdos:document.getElementById('m-agr').value,
+  });
+  DB.activity.unshift({when:'Ahora',what:'Minuta creada',who:'Rosa Castro'});
+  save(); closeModal('minModal'); document.getElementById('min-form').reset(); renderMinutas(); toast('Minuta creada','ok');
+}
+
+/* ===== Reportes / Exportación ===== */
+function exportCSV(){
+  const rows=[['ID','Categoría','Equipo','Ubicación','Fabricante','Serial','Frecuencia','Última','Próxima','A2LA','Estado']];
+  DB.equipos.forEach(e=>{const s=statusOf(e);rows.push([e.id,e.cat,e.name,e.loc,e.mfr,e.sn,freqLabel(e.freq),e.last,s.next||'',e.a2la==='Y'?'Sí':'No',s.label]);});
+  download('inventario_equipos.csv',rows.map(r=>r.map(c=>`"${(c||'').toString().replace(/"/g,'""')}"`).join(',')).join('\n'));
+  toast('CSV descargado','ok');
+}
+function generateReport(){
+  const tipo=document.getElementById('rep-tipo').value;
+  const fmt=document.getElementById('rep-fmt').value;
+  let data=[];
+  if(tipo==='inventario') data=DB.equipos.map(e=>{const s=statusOf(e);return {ID:e.id,Categoría:e.cat,Equipo:e.name,Ubicación:e.loc,Fabricante:e.mfr,Serial:e.sn,Frecuencia:freqLabel(e.freq),Última:e.last,Próxima:s.next,A2LA:e.a2la==='Y'?'Sí':'No',Estado:s.label};});
+  if(tipo==='vencidos') data=DB.equipos.filter(e=>statusOf(e).key==='danger').map(e=>{const s=statusOf(e);return {ID:e.id,Equipo:e.name,Ubicación:e.loc,DíasVencido:Math.abs(s.days),ÚltimaCalib:e.last};});
+  if(tipo==='proximos') data=DB.equipos.filter(e=>statusOf(e).key==='warn').map(e=>{const s=statusOf(e);return {ID:e.id,Equipo:e.name,Ubicación:e.loc,DíasParaVencer:s.days,Próxima:s.next};});
+  if(tipo==='categoria'){
+    const m={}; DB.equipos.forEach(e=>{const s=statusOf(e);m[e.cat]=m[e.cat]||{Categoría:e.cat,Total:0,AlDía:0,Próximos:0,Vencidos:0};m[e.cat].Total++;if(s.key==='ok')m[e.cat].AlDía++;else if(s.key==='warn')m[e.cat].Próximos++;else if(s.key==='danger')m[e.cat].Vencidos++;});
+    data=Object.values(m);
+  }
+  if(tipo==='ubicacion'){
+    const m={}; DB.equipos.forEach(e=>{const s=statusOf(e);m[e.loc]=m[e.loc]||{Ubicación:e.loc,Total:0,AlDía:0,Próximos:0,Vencidos:0};m[e.loc].Total++;if(s.key==='ok')m[e.loc].AlDía++;else if(s.key==='warn')m[e.loc].Próximos++;else if(s.key==='danger')m[e.loc].Vencidos++;});
+    data=Object.values(m);
+  }
+  if(!data.length){ toast('Sin datos para reporte','warn'); return; }
+  const stamp=new Date().toISOString().slice(0,10);
+  const fname=`VeritasLab_${tipo}_${stamp}`;
+  if(fmt==='csv'){
+    const headers=Object.keys(data[0]);
+    const csv=[headers.join(',')].concat(data.map(r=>headers.map(h=>`"${(r[h]||'').toString().replace(/"/g,'""')}"`).join(','))).join('\n');
+    download(fname+'.csv',csv); toast('CSV descargado','ok');
+  } else if(fmt==='json'){
+    download(fname+'.json',JSON.stringify(data,null,2)); toast('JSON descargado','ok');
+  } else {
+    printReport(tipo,data); toast('Vista de impresión abierta','info');
+  }
+}
+function download(filename,content){
+  const blob=new Blob([content],{type:'text/plain;charset=utf-8'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=filename; a.click();
+}
+function printReport(tipo,data){
+  const w=window.open('','','width=900,height=700');
+  const headers=Object.keys(data[0]);
+  w.document.write(`
+    <html><head><title>VeritasLab GT — ${tipo}</title>
+    <style>body{font-family:Arial;padding:30px;color:#1F2937;}h1{color:#E2231A;border-bottom:3px solid #E2231A;padding-bottom:8px;}table{width:100%;border-collapse:collapse;margin-top:18px;font-size:11px;}th,td{padding:7px 9px;border:1px solid #ddd;}th{background:#E2231A;color:#fff;}tr:nth-child(even){background:#f8f9fa;} .meta{color:#666;font-size:11px;margin:6px 0;}</style></head><body>
+    <h1>VeritasLab GT — Bureau Veritas Guatemala</h1>
+    <div class="meta">Reporte: <b>${tipo}</b> · Generado: ${new Date().toLocaleString('es-GT')} · ${data.length} registros</div>
+    <table><tr>${headers.map(h=>'<th>'+h+'</th>').join('')}</tr>${data.map(r=>'<tr>'+headers.map(h=>'<td>'+(r[h]??'')+'</td>').join('')+'</tr>').join('')}</table>
+    <script>setTimeout(()=>window.print(),300);</`+`script></body></html>
+  `); w.document.close();
+}
+
+/* ===== Render All ===== */
+function renderAll(){
+  renderDashboard();
+  renderEquipos();
+  if(document.getElementById('detalle').classList.contains('active')) renderDetalle();
+  if(document.getElementById('calendario').classList.contains('active')) renderCalendar();
+  if(document.getElementById('documentos').classList.contains('active')) renderDocs();
+  if(document.getElementById('notificaciones').classList.contains('active')) renderNotifs();
+  if(document.getElementById('correo').classList.contains('active')) renderMail();
+  if(document.getElementById('minutas').classList.contains('active')) renderMinutas();
+}
+renderAll();
+populateCalForm();
+renderCalendar();
+</script>
+</body>
+</html>
